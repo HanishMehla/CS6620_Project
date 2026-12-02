@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Scanner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <h1>Security Scanner as a Service</h1>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>Submit a Job</h2>
+
+    <div class="toggle">
+      <button class="active" id="btn-sast" onclick="switchType('SAST')">SAST — Code ZIP</button>
+      <button id="btn-pentest" onclick="switchType('PENTEST')">Pentest — Live API</button>
+    </div>
+
+    <div class="field">
+      <label for="submit-key">API key</label>
+      <input type="password" id="submit-key"
+             placeholder="Paste your team API key" autocomplete="off" />
+    </div>
+
+    <div id="sast-fields">
+      <div class="field">
+        <label for="zip-file">JavaScript Code ZIP</label>
+        <input type="file" id="zip-file" accept=".zip" />
+      </div>
+    </div>
+
+    <div id="pentest-fields" style="display:none">
+      <div class="field">
+        <label for="target-url">Target API URL</label>
+        <input type="url" id="target-url"
+               placeholder="http://your-api.example.com" />
+      </div>
+    </div>
+
+    <div id="submit-msg" class="msg"></div>
+    <button class="btn-primary" id="submit-btn" onclick="submitJob()">Start Scan</button>
+  </div>
+
+  <div class="card">
+    <h2>Job Results</h2>
+
+    <div class="field">
+      <label for="results-key">API key</label>
+      <input type="password" id="results-key"
+             placeholder="Paste your team API key" autocomplete="off" />
+    </div>
+
+    <div id="results-msg" class="msg"></div>
+    <button class="btn-primary" onclick="loadJobs()">Load My Jobs</button>
+
+    <div id="job-list"></div>
+  </div>
+
+</main>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <h3>Upload ZIP &amp; Start Scan</h3>
+    <div class="modal-step" id="modal-step"></div>
+    <div id="modal-msg" class="msg"></div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="modal-btn" onclick="modalAction()"></button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

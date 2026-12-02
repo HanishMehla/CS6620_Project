@@ -1,5 +1,5 @@
 # Security Scanner Service 
-# Flow: Postman -> API Gateway -> Lambda -> SQS -> EC2 workers -> S3 + DynamoDB
+# Flow: HTML Page -> API Gateway -> Lambda -> SQS -> EC2 workers -> S3 + DynamoDB
 #
 # Setup:
 #   bash ../scripts/bootstrap.sh
@@ -32,6 +32,7 @@ locals {
   account_id = data.aws_caller_identity.me.account_id
   lab_role_arn = "arn:aws:iam::${local.account_id}:role/LabRole"
   data_bucket = "scanner-data-${local.account_id}"
+  web_bucket  = "scanner-web-${local.account_id}"
 }
 
 module "network" {
@@ -55,11 +56,20 @@ module "queues" {
 module "api" {
   source            = "./modules/api"
   role_arn          = local.lab_role_arn
-  lambda_source_dir = "${path.module}/../middleware/lamdas/submit"
+  lambda_source_dir = "${path.module}/../middleware/lamdas"
+  dead_letter_queue_arn = module.queues.dead_letter_arn
   bucket            = local.data_bucket
   jobs_table        = module.storage.jobs_table
   teams_table       = module.storage.teams_table
   queue_urls        = module.queues.queue_urls
+}
+
+module "frontend" {
+  source     = "./modules/frontend"
+  bucket     = local.web_bucket
+  region     = var.region
+  source_dir = "${path.module}/../frontend"
+  api_url    = module.api.api_url
 }
 
 module "compute" {
