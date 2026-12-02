@@ -11,7 +11,7 @@ repo="$(aws ecr describe-repositories --repository-names scanner-worker --region
 registry="${repo%%/*}"
 
 aws ecr get-login-password --region "$region" | docker login --username AWS --password-stdin "$registry"
-docker build --tag "$repo:$tag" backend/worker
+docker buildx build --platform linux/amd64 --tag "$repo:$tag" backend/worker
 docker push "$repo:$tag"
 
 echo "Pushed $repo:$tag"

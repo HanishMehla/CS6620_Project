@@ -1,5 +1,15 @@
 variable "bucket" { type = string }
 
+resource "aws_s3_bucket_cors_configuration" "data" {
+  bucket = var.bucket
+  cors_rule {
+    allowed_headers = ["*"]
+    allowed_methods = ["PUT"]
+    allowed_origins = ["*"]
+    max_age_seconds = 300
+  }
+}
+
 # Private bucket for uploaded zips and full reports. Access is only through signed links.
 resource "aws_s3_bucket_public_access_block" "data" {
   bucket                  = var.bucket
