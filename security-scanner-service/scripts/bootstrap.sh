@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run once per AWS account before first terraform init.
-# Creates two S3 buckets and writes terraform/backend.hcl.
+# Creates three S3 buckets and writes terraform/backend.hcl.
 set -euo pipefail
 cd "$(dirname "$0")/../terraform"
 
@@ -23,6 +23,15 @@ make_private_bucket "scanner-tfstate-$account"
 aws s3api put-bucket-versioning --bucket "scanner-tfstate-$account" \
   --versioning-configuration Status=Enabled
 make_private_bucket "scanner-data-$account"
+
+# Bucket for the web page. Terraform makes it a public website and uploads the files.
+web_bucket="scanner-web-$account"
+if aws s3api head-bucket --bucket "$web_bucket" 2>/dev/null; then
+  echo "Bucket $web_bucket already exists"
+else
+  aws s3api create-bucket --bucket "$web_bucket" --region "$region"
+  echo "Created bucket $web_bucket"
+fi
 
 printf 'bucket = "%s"\n' "scanner-tfstate-$account" > backend.hcl
 echo "Wrote terraform/backend.hcl. Next: terraform init -backend-config=backend.hcl"

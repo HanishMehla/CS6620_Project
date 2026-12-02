@@ -2,6 +2,10 @@ output "api_url" {
   value = module.api.api_url
 }
 
+output "web_url" {
+  value = module.frontend.web_url
+}
+
 output "demo_target_url" {
   value = "http://${module.compute.demo_target_ip}:4000/api/users"
 }

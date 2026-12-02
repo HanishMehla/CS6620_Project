@@ -54,4 +54,5 @@ export async function markFailedJobs(event, deps = awsDeps) {
   }
 }
 
+// Lambda passes (event, context), so the real handler must not take deps as its second argument.
 export const handler = (event) => markFailedJobs(event);
