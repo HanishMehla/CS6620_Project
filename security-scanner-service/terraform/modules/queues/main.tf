@@ -22,4 +22,5 @@ resource "aws_sqs_queue" "jobs" {
 
 output "queue_urls" { value = { for k, q in aws_sqs_queue.jobs : k => q.url } }
 output "dead_letter_name" { value = aws_sqs_queue.dead_letter.name }
+output "dead_letter_arn"  { value = aws_sqs_queue.dead_letter.arn }
 output "queue_names" { value = { for k, q in aws_sqs_queue.jobs : k => q.name } }
